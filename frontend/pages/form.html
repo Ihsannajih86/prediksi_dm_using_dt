@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Form Prediksi — HealthCare</title>
+  <link rel="icon" href="../assets/leaf.svg" type="image/svg+xml"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html"><img src="../assets/leaf.svg" alt="" /> Health <span style="color:#7dd3fc">Care</span></a>
+  </header>
+  <main class="container">
+    <section class="card">
+      <h2>Prediksi Risiko — Diabetes Mellitus</h2>
+      <p class="sub">Masukkan nilai numerik & flag klinis sesuai dataset. Form akan menyesuaikan berdasarkan model.</p>
+      <form id="predictForm" class="grid"></form>
+      <div class="actions">
+        <button id="resetBtn" class="btn-ghost" type="button">Reset</button>
+        <button id="submitBtn" class="btn-primary" type="submit" form="predictForm">Prediksi</button>
+      </div>
+      <p class="note">Hasil adalah alat bantu. Konsultasikan ke tenaga kesehatan untuk diagnosis definitif.</p>
+    </section>
+  </main>
+
+  <script>window.APP_CONFIG = window.APP_CONFIG || { API_BASE: window.location.origin.replace(/\/$/, "") };</script>
+  <script type="module" src="../js/apiClient.js"></script>
+  <script type="module" src="../js/formHandler.js"></script>
+</body>
+</html>

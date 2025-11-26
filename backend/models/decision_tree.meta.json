@@ -1,0 +1,29 @@
+{
+  "model_name": "DecisionTreeClassifier",
+  "model_version": "v1",
+  "features": [
+    "Pregnancies",
+    "Glucose",
+    "BloodPressure",
+    "SkinThickness",
+    "Insulin",
+    "BMI",
+    "DiabetesPedigreeFunction",
+    "Age"
+  ],
+  "imputation": "median",
+  "zero_to_nan_columns": [
+    "Glucose",
+    "BloodPressure",
+    "SkinThickness",
+    "Insulin",
+    "BMI"
+  ],
+  "params": {
+    "criterion": "gini",
+    "max_depth": 5,
+    "random_state": 42
+  },
+  "test_accuracy": 0.75,
+  "description": "Decision Tree model for early diabetes classification using PIMA dataset. Model fully preprocessed: zero-value missing fix → median impute → stratified split."
+}

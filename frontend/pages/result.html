@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Hasil Prediksi — HealthCare</title>
+  <link rel="icon" href="../assets/leaf.svg" type="image/svg+xml"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html"><img src="../assets/leaf.svg" alt="" /> Health <span style="color:#7dd3fc">Care</span></a>
+  </header>
+  <main class="container">
+    <section class="result-wrap card" id="capture" aria-live="polite">
+      <h1 id="statusTitle">Hasil Prediksi</h1>
+      <p class="sub">Analisis risiko berdasarkan parameter klinis pasien</p>
+
+      <div class="score" style="display:flex;gap:20px;align-items:center">
+        <div style="flex:1">
+          <div class="status-text">
+            <div class="title" id="statusTitle2"></div>
+            <div class="muted" id="riskText">Tingkat risiko:</div>
+          </div>
+        </div>
+        <div style="width:160px;text-align:center">
+          <div class="big" id="probText" style="font-size:28px;font-weight:700">0%</div>
+          <div class="muted">Probabilitas Diabetes Mellitus</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px">
+        <div class="card">
+          <h3>Parameter Klinis Pasien</h3>
+          <ul id="answersList" class="kv"></ul>
+        </div>
+
+        <div class="card">
+          <h3>Informasi Model & Rekomendasi</h3>
+          <div id="modelInfo"><p id="acc">Akurasi Model: --</p><p id="ver">Versi Model: --</p></div>
+          <div class="solutions" id="solutions"></div>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:14px">
+        <a class="btn-primary" href="quiz.html">Ulangi Prediksi</a>
+        <button id="downloadBtn" class="btn-ghost">Unduh Laporan PDF</button>
+      </div>
+
+      <p class="note" style="margin-top:12px">Catatan: Hasil ini merupakan alat bantu diagnosis. Konsultasikan ke tenaga kesehatan profesional untuk diagnosis definitif.</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+
+  <script>window.APP_CONFIG = window.APP_CONFIG || { API_BASE: window.location.origin.replace(/\/$/, "") };</script>
+  <script type="module" src="../js/apiClient.js"></script>
+  <script type="module" src="../js/resultHandler.js"></script>
+</body>
+</html>

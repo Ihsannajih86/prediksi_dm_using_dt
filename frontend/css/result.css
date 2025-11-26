@@ -1,0 +1,96 @@
+@import url("../styles.css");
+
+/* ====== Wrapper hasil ====== */
+.result-wrap{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:24px;padding:26px;margin:16px 0;
+  backdrop-filter: blur(8px);
+}
+.result-wrap h1{font-size:clamp(26px,4.4vw,42px);margin:0}
+.sub{color:#a5b4fc;margin:6px 0 12px}
+
+/* ====== Ringkasan skor ====== */
+.score{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  padding:14px;border-radius:16px
+}
+.status{display:flex;align-items:center;gap:12px;min-width:0}
+.status-text{min-width:0}
+.title{font-weight:800}
+.muted{color:#8aa0b8}
+.prob{text-align:right}
+.big{font-size:44px;font-weight:900;line-height:1}
+
+.check,.cross{
+  width:36px;height:36px;border-radius:10px;
+  display:grid;place-items:center;font-weight:900
+}
+.check{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3)}
+.cross{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3)}
+
+/* ====== Dua kolom ====== */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.card{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06);
+  padding:16px;border-radius:16px
+}
+
+/* ====== Key-Value list (ringkasan) ====== */
+.kv{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.kv li{
+  display:grid;grid-template-columns: 1.2fr 1fr;gap:12px;
+  padding:10px 12px;border-bottom:1px dashed rgba(255,255,255,.08)
+}
+.kv li:nth-child(odd){background:rgba(255,255,255,.03)} /* zebra */
+.kv li b{color:#e5e7eb;white-space:nowrap}
+.kv li span{justify-self:end;text-align:right;max-width:100%;word-break:break-word}
+.kv li:last-child{border-bottom:0}
+
+/* ====== Alasan ====== */
+#reasons{margin:0;padding-left:20px;display:grid;gap:8px}
+#reasons li{padding-left:6px}
+
+/* ====== Solusi ====== */
+.solutions{
+  margin-top:14px;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06);
+  padding:16px;border-radius:16px
+}
+.solutions h3{margin:0 0 8px}
+.solutions ul{margin:0 0 0 18px;display:grid;gap:6px}
+.keep{
+  font-size:22px;font-weight:800;padding:22px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))
+}
+
+/* ====== Actions & catatan ====== */
+.actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.note{color:#8aa0b8;margin-top:10px;text-align:center}
+
+/* ====== Responsif ====== */
+@media (max-width: 900px){
+  .two{grid-template-columns:1fr}
+  .prob{text-align:left}
+  .big{font-size:36px}
+  .kv li{grid-template-columns:1fr;gap:6px}
+  .kv li span{justify-self:start;text-align:left;opacity:.9}
+}
+
+/* ====== Fokus tombol ====== */
+.actions .btn-primary,.actions .btn-ghost{outline:none}
+.actions .btn-primary:focus,.actions .btn-ghost:focus{
+  outline:2px solid rgba(6,182,212,.6);outline-offset:2px;border-radius:10px
+}
+
+/* ====== Cetak (kalau user pakai Ctrl+P) ====== */
+@media print{
+  body{background:#fff;color:#000}
+  .result-wrap{background:#fff;border:1px solid #ddd;box-shadow:none}
+  .score,.card,.solutions{background:#fff;border:1px solid #e5e7eb}
+  .actions{display:none}
+  .note{color:#111827}
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{% block title %}Admin — Diabetes Detector{% endblock %}</title>
+
+  <!-- CSS utama admin -->
+  <link rel="stylesheet" href="{{ url_for('web.static', filename='css/admin.css') }}"/>
+
+  <!-- Favicon (opsional) -->
+  <link rel="icon" href="{{ url_for('web.static', filename='favicon.ico') }}" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">
+      <a href="{{ url_for('web.dashboard') }}" class="brand-link">DiabAdmin</a>
+    </div>
+
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+    <ul class="links">
+      <li>
+        <a href="{{ url_for('web.dashboard') }}"
+           class="{% if request.endpoint=='web.dashboard' %}active{% endif %}">
+          Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('web.report') }}"
+           class="{% if request.endpoint=='web.report' %}active{% endif %}">
+          Report
+        </a>
+      </li>
+      <li>
+        <!-- Arahkan ke UI pengguna yang diserve oleh blueprint web (bukan hardcode 5500) -->
+        <a href="{{ url_for('web.home') }}" target="_blank" rel="noopener noreferrer">
+          Buka Aplikasi
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% if msgs %}
+        <div class="flash-wrap">
+          {% for cat, msg in msgs %}
+            <div class="flash {{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Script admin -->
+  <script defer src="{{ url_for('web.static', filename='js/dashboard.js') }}"></script>
+
+  <!-- Toggle nav simple (tanpa framework) -->
+  <script>
+    (function(){
+      const btn = document.querySelector('.nav-toggle');
+      const links = document.querySelector('.links');
+      if (btn && links) {
+        btn.addEventListener('click', () => {
+          const open = links.classList.toggle('open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

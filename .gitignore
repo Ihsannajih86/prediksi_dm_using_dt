@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Models / artifacts
+backend/models/*.pkl
+backend/models/*.joblib
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/

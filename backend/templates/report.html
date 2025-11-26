@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Report — Diabetes Detector{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h2>Laporan Evaluasi</h2>
+
+  {% if metrics %}
+    <!-- Ringkasan metrik -->
+    <div class="grid grid-4">
+      <div>
+        <div class="muted">Accuracy</div>
+        <div class="big"><b>{{ (metrics.accuracy*100)|round(2) if metrics.accuracy is not none else '—' }}%</b></div>
+      </div>
+      <div>
+        <div class="muted">Precision (macro)</div>
+        <div><b>{{ (metrics.precision_macro*100)|round(2) if metrics.precision_macro is not none else '—' }}%</b></div>
+      </div>
+      <div>
+        <div class="muted">Recall (macro)</div>
+        <div><b>{{ (metrics.recall_macro*100)|round(2) if metrics.recall_macro is not none else '—' }}%</b></div>
+      </div>
+      <div>
+        <div class="muted">F1 (macro)</div>
+        <div><b>{{ (metrics.f1_macro*100)|round(2) if metrics.f1_macro is not none else '—' }}%</b></div>
+      </div>
+    </div>
+
+    <!-- Confusion matrix (opsional) -->
+    {% if metrics.confusion_matrix %}
+      {% set cm = metrics.confusion_matrix %}
+      <h3 style="margin-top:16px">Confusion Matrix</h3>
+      <table class="cm">
+        <thead>
+          <tr><th></th><th>Pred 0</th><th>Pred 1</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>True 0</th><td>{{ cm[0][0] }}</td><td>{{ cm[0][1] }}</td></tr>
+          <tr><th>True 1</th><td>{{ cm[1][0] }}</td><td>{{ cm[1][1] }}</td></tr>
+        </tbody>
+      </table>
+    {% endif %}
+
+    <!-- Classification report (string/json) -->
+    <h3 style="margin-top:16px">Classification Report</h3>
+    {% if metrics.report is string %}
+      <pre class="monospace">{{ metrics.report }}</pre>
+    {% else %}
+      <pre class="monospace">{{ metrics.report | tojson(indent=2) }}</pre>
+    {% endif %}
+
+    <!-- Aksi -->
+    <div class="actions" style="margin-top:10px">
+      <a class="btn-primary" href="{{ url_for('web.reevaluate') }}">Evaluasi Ulang</a>
+      <a class="btn-ghost" href="{{ url_for('web.download_report_csv') }}">Unduh CSV</a>
+      <a class="btn-ghost" href="{{ url_for('web.download_report_pdf') }}">Unduh PDF</a>
+    </div>
+
+  {% else %}
+    <p class="muted">Belum ada metrik yang bisa ditampilkan. Silakan latih model di halaman Dashboard.</p>
+  {% endif %}
+</section>
+{% endblock %}

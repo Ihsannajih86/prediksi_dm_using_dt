@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Tentang — Diabetes Detector</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- Styles -->
+  <link rel="icon" href="../assets/leaf.svg" type="image/svg+xml"/>
+  <link rel="stylesheet" href="../css/home.css"/>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 0;
+    }
+    .topbar {
+      padding: 16px 24px;
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #7dd3fc;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 20px;
+    }
+    .brand img {
+      width: 26px;
+    }
+    .container {
+      width: min(900px, 90%);
+      margin: 40px auto;
+    }
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 28px;
+      border-radius: 18px;
+      backdrop-filter: blur(6px);
+    }
+    h2 {
+      margin-top: 0;
+      color: #93c5fd;
+      font-size: 24px;
+    }
+    p {
+      line-height: 1.7;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/leaf.svg" alt="">
+      Diabetes Detector
+    </a>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Tentang Aplikasi</h2>
+      <p>
+        Diabetes Detector adalah aplikasi skrining dini untuk membantu pengguna
+        mengetahui risiko awal diabetes berdasarkan data numerik tubuh.
+      </p>
+      <p>
+        Sistem ini menggunakan algoritma <strong>Decision Tree</strong> dari
+        scikit-learn, yang dilatih menggunakan dataset PIMA Diabetes Research.
+      </p>
+      <p>
+        Hasil prediksi bukan diagnosis medis, namun dapat digunakan sebagai
+        indikator awal sebelum melakukan pemeriksaan lebih lanjut dengan dokter.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

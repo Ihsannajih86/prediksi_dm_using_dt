@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Diabetes Detector{% endblock %}
+
+{% block content %}
+
+<section class="card">
+  <h2>Status Model</h2>
+
+  <div class="grid grid-3">
+    <div>
+      <div class="muted">Akurasi Uji</div>
+      <div class="big"><b>{{ (accuracy*100)|round(2) if accuracy is not none else '—' }}%</b></div>
+    </div>
+    <div>
+      <div class="muted">Precision</div>
+      <div><b>{{ (precision*100)|round(2) if precision is not none else '—' }}%</b></div>
+    </div>
+    <div>
+      <div class="muted">Recall</div>
+      <div><b>{{ (recall*100)|round(2) if recall is not none else '—' }}%</b></div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <span>Terakhir dilatih: {{ last_trained or '—' }}</span>
+    <span>Depth saat ini: {{ current_max_depth or '—' }}</span>
+    <span>File model:
+      {% if model_path %}
+        <a href="{{ url_for('web.download_model') }}">decision_tree.pkl</a>
+      {% else %}
+        —
+      {% endif %}
+    </span>
+  </div>
+
+  {% if retrained %}
+    <div class="alert success">
+      Model berhasil dilatih ulang (max_depth={{ max_depth }}).
+    </div>
+  {% endif %}
+  {% if reeval %}
+    <div class="alert info">
+      Metrik diperbarui tanpa retrain.
+    </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h3>Latih Ulang Model</h3>
+  <form method="post" action="{{ url_for('web.retrain') }}" class="grid grid-3">
+    <div class="field">
+      <label for="max_depth">Max Depth</label>
+      <input
+        type="number"
+        id="max_depth"
+        name="max_depth"
+        min="1"
+        step="1"
+        value="{{ current_max_depth or 6 }}"
+        placeholder="mis. 6"
+        required
+      />
+      <small class="hint">Kedalaman pohon. Nilai lebih besar ➜ berisiko overfit.</small>
+    </div>
+
+    <div class="field">
+      <label for="test_size">Test Size</label>
+      <input
+        type="number"
+        id="test_size"
+        name="test_size"
+        min="0.1" max="0.5" step="0.05"
+        value="{{ test_size or 0.2 }}"
+        required
+      />
+      <small class="hint">Proporsi data uji (0.1–0.5).</small>
+    </div>
+
+    <div class="field">
+      <label for="random_state">Random State</label>
+      <input
+        type="number"
+        id="random_state"
+        name="random_state"
+        step="1"
+        value="{{ random_state or 42 }}"
+        required
+      />
+      <small class="hint">Supaya hasil split reproducible.</small>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary">Train</button>
+      <a class="btn-ghost" href="{{ url_for('web.reevaluate') }}">Evaluasi Ulang</a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

@@ -1,0 +1,107 @@
+@import url("../styles.css");
+
+/* ===== Topbar & brand ===== */
+.topbar{display:flex;align-items:center;padding:14px 24px}
+.brand{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:800}
+.brand img{width:24px;height:24px;filter:drop-shadow(0 0 8px rgba(6,182,212,.4))}
+
+/* ===== Layout dasar ===== */
+.container{max-width:960px;margin:0 auto;padding:24px}
+.panel,
+.card{
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:18px;padding:20px;margin:14px 0;
+  backdrop-filter:blur(6px);
+}
+
+/* Fieldset + legend (dipakai di formHandler) */
+.card > legend{
+  padding:0 8px;
+  font-weight:800;
+  color:#e5e7eb;
+}
+
+/* ===== Grid util ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width: 720px){ .grid2{grid-template-columns:1fr} }
+
+/* ===== Field ===== */
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-weight:700}
+.hint{color:#94a3b8;font-size:.9rem}
+.error{color:#fecaca;font-size:.9rem}
+.hidden{display:none !important}          /* util buat JS toggle */
+
+/* ===== Input umum ===== */
+input, select{
+  width:100%;
+  padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);
+  background:#0b1020;color:#e5e7eb;
+}
+input::placeholder{color:#9aa3b2}
+input[readonly]{opacity:.8; cursor:not-allowed}
+
+/* Select dengan caret custom */
+select{
+  appearance:none;
+  background-image:
+    linear-gradient(45deg,transparent 50%,#9aa3b2 50%),
+    linear-gradient(135deg,#9aa3b2 50%,transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 3px),
+    calc(100% - 12px) calc(50% - 3px);
+  background-size:6px 6px,6px 6px;
+  background-repeat:no-repeat;
+}
+
+/* Number spinner rapi (Chromium) */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button{opacity:.5}
+
+/* Fokus & invalid */
+input:focus, select:focus{
+  outline:2px solid rgba(6,182,212,.5); outline-offset:2px;
+  box-shadow:0 0 0 2px rgba(6,182,212,.15);
+}
+input:invalid{border-color:rgba(239,68,68,.45)}
+input:invalid:focus{outline-color:rgba(239,68,68,.6)}
+
+/* ===== Kelompok opsi (YA/TIDAK) ===== */
+.q-list{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.q{display:flex;flex-direction:column;gap:8px}
+.q .lbl{font-weight:700;margin:0 0 4px}
+.opt{display:flex;gap:12px;flex-wrap:wrap}
+.opt label{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.02);
+  transition:border-color .15s ease, background .15s ease;
+}
+.opt label:hover{border-color:rgba(6,182,212,.35);background:rgba(6,182,212,.05)}
+.opt input[type="radio"]{accent-color:#06b6d4}
+
+/* ===== Actions & buttons ===== */
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn-primary,.btn-ghost{padding:10px 16px;border-radius:12px;border:0;cursor:pointer;font-weight:800}
+.btn-primary{background:linear-gradient(90deg,#06b6d4,#8b5cf6);color:#001;transition:.2s ease}
+.btn-primary:hover{transform:translateY(-1px);filter:saturate(1.05)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.12);color:#e5e7eb}
+.btn-ghost:hover{background:rgba(255,255,255,.06)}
+.actions .btn-primary:focus,.actions .btn-ghost:focus{
+  outline:2px solid rgba(6,182,212,.55); outline-offset:2px;
+}
+
+/* ===== Toast kecil (opsional) ===== */
+.toast{
+  margin-top:8px;padding:10px 12px;border-radius:10px;
+  background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.35);color:#d1f4ff
+}
+.toast.error{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#ffe2e2}
+
+/* ===== Responsif ekstra ===== */
+@media (max-width: 900px){
+  .actions{justify-content:center}
+}

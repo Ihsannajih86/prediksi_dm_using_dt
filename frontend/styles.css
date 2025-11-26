@@ -1,0 +1,20 @@
+/* Frontend/css/styles.css - ringkas, melengkapi inline style di index.html */
+:root{ --bg1:#0f172a; --bg2:#020617; --text:#f1f5f9; --muted:#cbd5e1; --brand:#7dd3fc; }
+*{box-sizing:border-box}
+body{margin:0;font-family:"Poppins",system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--text);}
+.container{width:min(1200px,90%);margin:0 auto;padding:24px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 24px}
+.brand img{height:28px;margin-right:8px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,.06)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.field label{font-size:13px;color:var(--muted)}
+.field input, .field select{padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.06);background:transparent;color:var(--text)}
+.actions{margin-top:12px;display:flex;gap:8px}
+.btn-primary{background:linear-gradient(90deg,#06b6d4,#6366f1);color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;border:none;cursor:pointer}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.06);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer}
+.kv{list-style:none;padding:0;margin:0}
+.muted{color:var(--muted)}
+.note{margin-top:12px;color:var(--muted);font-size:13px}
+@media (max-width:900px){ .grid{grid-template-columns:1fr} .grid2{grid-template-columns:1fr} }
