@@ -1,18 +1,3 @@
-#!/usr/bin/env python3
-"""
-export_pdf.py
-
-Generate evaluation PDF for the trained Decision Tree model.
-
-Features / fixes:
-- Robust project-root / backend folder discovery.
-- Loads model bundle via Backend.model.decision_tree_model.load_bundle() if available,
-  otherwise falls back to common names.
-- Loads dataset path from Backend.config.DIABETES_CSV if present, otherwise fallback to Backend/data/diabetes.csv.
-- Determines FEATURES and TARGET from preprocessor or from typical defaults.
-- Computes accuracy/precision/recall/f1 and confusion matrix, then writes a simple PDF using reportlab.
-"""
-
 import sys
 import json
 import traceback
@@ -130,11 +115,14 @@ def determine_features_and_target(preprocessor, model_meta, df_columns):
 
 def generate_pdf(output_path: Path, meta: dict, eval_summary: dict, cmatrix):
     try:
+        # ✅ import yang benar
         from reportlab.pdfgen import canvas
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.units import cm
     except Exception as e:
-        raise RuntimeError("reportlab is required to generate PDF. Install with `pip install reportlab`.") from e
+        raise RuntimeError(
+            "reportlab is required to generate PDF. Install with `pip install reportlab`."
+        ) from e
 
     c = canvas.Canvas(str(output_path), pagesize=A4)
     w, h = A4
@@ -187,6 +175,7 @@ def generate_pdf(output_path: Path, meta: dict, eval_summary: dict, cmatrix):
     c.setFont("Helvetica-Oblique", 10)
     c.drawString(margin_x, 1.5 * cm, "Catatan: Laporan evaluasi model — bukan diagnosis medis.")
     c.save()
+
 
 def main():
     PROJECT_ROOT = Path(__file__).resolve().parents[1]  # project root (one above scripts/)

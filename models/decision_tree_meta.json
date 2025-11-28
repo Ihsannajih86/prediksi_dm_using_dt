@@ -31,7 +31,7 @@
     ]
   ],
   "algorithm": "Decision Tree",
-  "trained_at": "2025-11-26T15:41:12.489706Z",
+  "trained_at": "2025-11-28T05:57:27.331217Z",
   "best_params": {
     "criterion": "entropy",
     "max_depth": null,

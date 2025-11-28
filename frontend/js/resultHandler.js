@@ -1,47 +1,181 @@
 // Frontend/js/resultHandler.js
 (function () {
-  const el = id => document.getElementById(id);
-  const safeJSON = s => { try { return JSON.parse(s || "{}"); } catch { return {}; } };
-  const result = safeJSON(sessionStorage.getItem("predict_result"));
-  const features = safeJSON(sessionStorage.getItem("predict_features"));
+  const qs = id => document.getElementById(id);
 
-  if (!result || result.prediction === undefined) {
-    location.replace("quiz.html");
+  let result = null, features = null;
+  try { result = JSON.parse(sessionStorage.getItem("predict_result") || "null"); } catch(e) { result = null; }
+  try { features = JSON.parse(sessionStorage.getItem("predict_features") || "{}"); } catch(e) { features = {}; }
+
+  if (!result) {
+    alert("Tidak ada hasil prediksi ditemukan — silakan lakukan prediksi terlebih dahulu.");
+    window.location.href = "quiz.html";
     return;
   }
 
-  const p = Number(result.probability || 0);
-  const probPct = Math.round(p * 10000) / 100;
-  const isPositive = result.prediction === 1;
+  async function fetchMeta(path) {
+    // pakai origin yang sama dengan halaman
+    const base = window.location.origin.replace(/\/+$/, "");
+    const r = await fetch(base + path);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }
 
-  el("statusTitle").textContent = isPositive ? "Berpotensi Diabetes Mellitus" : "Tidak Terdeteksi Diabetes Mellitus";
-  el("statusTitle2").textContent = isPositive ? "Berpotensi Diabetes Mellitus" : "Tidak Terdeteksi Diabetes Mellitus";
-  el("probText").textContent = `${probPct}%`;
-  el("riskText").textContent = `Tingkat risiko: ${isPositive ? "Tinggi" : "Rendah"}`;
-  el("answersList").innerHTML = Object.keys(features).map(k => `<li><strong>${k}:</strong> ${features[k]}</li>`).join("");
+  function normalizeProbability(obj) {
+    if (typeof obj.probability === "number") {
+      let p = obj.probability;
+      if (p > 1.0) return p / 100.0;
+      return p;
+    }
+    if (typeof obj.probability_pct === "number") {
+      const v = obj.probability_pct;
+      if (v > 1) return v / 100.0;
+      return v;
+    }
+    if (Array.isArray(obj.probs) && obj.probs.length) return Number(obj.probs[1] || obj.probs[0] || 0);
+    if (Array.isArray(obj.prediction_proba) && obj.prediction_proba.length) return Number(obj.prediction_proba[1] || obj.prediction_proba[0] || 0);
+    return 0;
+  }
 
-  fetch(`${(window.APP_CONFIG&&window.APP_CONFIG.API_BASE)||location.origin}/api/model-info`)
-    .then(r => r.json()).then(meta => {
-      el("acc").textContent = `Akurasi Model: ${meta.test_accuracy ? (meta.test_accuracy*100).toFixed(2) + "%" : "--"}`;
-      el("ver").textContent = `Versi Model: ${meta.model_version || meta.model || "v1"}`;
-      if (meta.feature_importances) {
-        const fi = Object.entries(meta.feature_importances).sort((a,b)=>b[1]-a[1]);
-        const fiHtml = fi.map(([k,v])=>`<li>${k}: ${Math.round(v*100000)/1000}</li>`).join("");
-        el("solutions").insertAdjacentHTML("beforebegin", `<div class="card"><h3>Feature Importance</h3><ul>${fiHtml}</ul></div>`);
+  const probVal = normalizeProbability(result);
+  const probPct = Math.round((probVal * 100 + Number.EPSILON) * 100) / 100;
+  qs("label").textContent = result.label || (result.prediction === 1 ? "Diabetes Mellitus" : "Non-Diabetes Mellitus");
+  qs("probText").textContent = (Number.isFinite(probPct) ? probPct + "%" : "--%");
+  qs("riskText").textContent = (result.prediction === 1) ? "Tingkat risiko: Tinggi" : "Tingkat risiko: Rendah";
+
+  const canonicalOrder = [
+    "age","gender","pulse_rate","systolic_bp","diastolic_bp","glucose",
+    "height","weight","bmi","family_diabetes","hypertensive","family_hypertension",
+    "cardiovascular_disease","stroke"
+  ];
+
+  const paramsListEl = qs("paramsList");
+  const items = canonicalOrder.map(k => {
+    const v = (features && (k in features)) ? features[k] : (result && (k in result) ? result[k] : "");
+    const rendered = (v === null || v === undefined || v === "") ? "<em>—</em>" : String(v);
+    return `<li><strong style="text-transform:none">${k}</strong>: ${rendered}</li>`;
+  }).join("");
+  paramsListEl.innerHTML = items;
+
+  (async function loadMeta(){
+    const infoModelEl = qs("infoModel");
+    try {
+      const meta = await fetchMeta("/api/model-info");
+      if (!meta) { infoModelEl.innerHTML = "<p>Tidak ada metadata model tersedia.</p>"; return; }
+
+      let html = "";
+      html += `<p><strong>Model:</strong> ${meta.model_name || meta.algorithm || "Decision Tree"}</p>`;
+      if (meta.test_accuracy !== undefined && meta.test_accuracy !== null) {
+        const acc = (typeof meta.test_accuracy === "number") ? (meta.test_accuracy*100).toFixed(2) + "%" : meta.test_accuracy;
+        html += `<p><strong>Akurasi (test):</strong> ${acc}</p>`;
       }
-    }).catch(()=>{});
-  const sol = el("solutions");
-  if (isPositive) {
-    sol.innerHTML = `
+      if (meta.trained_at) html += `<p><strong>Latih pada:</strong> ${meta.trained_at}</p>`;
+
+      if (meta.feature_importances && typeof meta.feature_importances === "object") {
+        html += "<h4>Feature importance</h4><ul style='margin-left:18px'>";
+        const items = Object.entries(meta.feature_importances).sort((a,b)=>b[1]-a[1]).slice(0,10);
+        for (const [k,v] of items) {
+          const pct = (Number(v) ? (Number(v)*100).toFixed(3) + "%" : String(v));
+          html += `<li>${k}: ${pct}</li>`;
+        }
+        html += "</ul>";
+      }
+      infoModelEl.innerHTML = html;
+    } catch (err) {
+      infoModelEl.innerHTML = "<p>Metadata model tidak tersedia.</p>";
+      console.debug("loadMeta error:", err);
+    }
+  })();
+
+  const recoEl = qs("reco");
+  if (result.prediction === 1) {
+    recoEl.innerHTML = `
       <h3>Rekomendasi Klinis</h3>
-      <ul>
-        <li>Monitor kadar gula darah dan cek HbA1c.</li>
-        <li>Konsultasi ke dokter / endokrinologis untuk pemeriksaan lanjutan.</li>
-        <li>Perbaiki pola makan dan aktivitas fisik; periksa obat dan riwayat keluarga.</li>
+      <ul style="margin-left:18px;line-height:1.6">
+        <li>Evaluasi lanjut: pertimbangkan pemeriksaan HbA1c & konsultasi ke dokter/endokrinolog.</li>
+        <li>Periksa riwayat keluarga dan faktor risiko kardiometabolik.</li>
+        <li>Intervensi gaya hidup: diet terkontrol, aktivitas fisik, kontrol berat badan.</li>
       </ul>
     `;
   } else {
-    sol.innerHTML = `<h3>Status Kesehatan</h3><p>Hasil bukan diagnosis definitif. Pertahankan gaya hidup sehat.</p>`;
+    recoEl.innerHTML = `<p>Hasil bukan diagnosis definitif. Pertahankan gaya hidup sehat dan pantau secara berkala.</p>`;
   }
-  // (download PDF code tetap sama)
+
+  const dl = qs("downloadPdf");
+  if (dl) {
+    dl.addEventListener("click", async function (ev) {
+      ev.preventDefault();
+      const originalText = dl.textContent;
+      dl.textContent = "Membuat PDF...";
+      dl.disabled = true;
+
+      try {
+        const base = window.location.origin.replace(/\/+$/, "");
+        const pdfData = {
+          ...features,
+          prediction: result.prediction,
+          probability: result.probability || probVal,
+          feature_importance: result.feature_importance || {}
+        };
+
+        const response = await fetch(base + "/api/generate-pdf", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(pdfData)
+        });
+
+        if (response.ok) {
+          const blob = await response.blob();
+          if (blob.type === "application/pdf") {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            const timestamp = new Date().toISOString().slice(0, 10);
+            const gender = features.gender || 'unknown';
+            const age = features.age || 'unknown';
+            a.href = url;
+            a.download = `laporan_diabetes_${age}_${gender}_${timestamp}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            console.log("PDF berhasil diunduh");
+          } else {
+            throw new Error("Response is not a PDF file");
+          }
+        } else {
+          const errorData = await response.json().catch(() => ({ error: "Unknown error" }));
+          throw new Error(errorData.error || `HTTP ${response.status}`);
+        }
+      } catch (error) {
+        console.error("PDF download error:", error);
+        if (window.html2canvas && window.jspdf) {
+          try {
+            const el = document.querySelector(".result-wrap");
+            const canvas = await window.html2canvas(el, { 
+              scale: 2,
+              useCORS: true,
+              logging: false
+            });
+            const img = canvas.toDataURL("image/png");
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ 
+              orientation: "portrait", 
+              unit: "px", 
+              format: [canvas.width, canvas.height] 
+            });
+            pdf.addImage(img, "PNG", 0, 0, canvas.width, canvas.height);
+            pdf.save("prediksi_diabetes_backup.pdf");
+            console.log("PDF backup generated successfully");
+          } catch (fallbackError) {
+            console.error("Backup PDF generation failed:", fallbackError);
+            alert("Fitur unduh PDF tidak tersedia. Silakan screenshot halaman ini.\nError: " + error.message);
+          }
+        } else {
+          alert("Fitur unduh PDF tidak tersedia. Silakan screenshot halaman ini.\nError: " + error.message);
+        }
+      } finally {
+        dl.textContent = originalText;
+        dl.disabled = false;
+      }
+    });
+  }
 })();

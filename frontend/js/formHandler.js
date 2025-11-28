@@ -1,5 +1,8 @@
 // Frontend/js/formHandler.js
-import { apiFeatures, apiPredict } from "./apiClient.js";
+
+// pakai fungsi global dari apiClient.js
+const apiFeatures = () => window.apiGet("/api/features");
+const apiPredict = (payload) => window.apiPost("/api/predict", payload);
 
 const form = document.getElementById("predictForm");
 const resetBtn = document.getElementById("resetBtn");
@@ -32,8 +35,11 @@ async function renderForm() {
     console.warn("Falling back to default features.", err);
     feats = DEFAULT_FEATURES;
   }
+
+  // pakai hanya fitur yang kita dukung di frontend
   feats = feats.filter(f => DEFAULT_FEATURES.includes(f));
   sessionStorage.setItem("hc_features", JSON.stringify(feats));
+
   form.innerHTML = feats.map(buildInputHtml).join("");
   form.insertAdjacentHTML("beforeend", `
     <div class="field" style="grid-column:1/-1">
@@ -45,6 +51,7 @@ async function renderForm() {
     e.preventDefault();
     const payload = {};
     let ok = true;
+
     feats.forEach(f => {
       const el = document.getElementById(f);
       if (!el) { ok = false; return; }
@@ -52,7 +59,12 @@ async function renderForm() {
       if (v === "" || v === null) ok = false;
       payload[f] = v;
     });
-    if (!ok) { alert("Isi semua field."); return; }
+
+    if (!ok) {
+      alert("Isi semua field.");
+      return;
+    }
+
     try {
       const out = await apiPredict(payload);
       sessionStorage.setItem("predict_features", JSON.stringify(payload));

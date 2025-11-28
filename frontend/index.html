@@ -6,118 +6,177 @@
   <meta name="description" content="HealthCare — Sistem prediksi dini risiko Diabetes Mellitus menggunakan model Decision Tree berbasis input numerik."/>
   <title>HealthCare — Prediksi Dini Diabetes Mellitus</title>
 
+  <!-- favicon & font -->
   <link rel="icon" href="assets/leaf.svg" type="image/svg+xml"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- external stylesheet (ke folder css/styles.css sesuai struktur) -->
   <link rel="stylesheet" href="css/styles.css"/>
 
-  <!-- Frontend config: API base untuk memanggil backend (pastikan backend di http://localhost:8000) -->
+  <!-- frontend config: default backend base (port 8000) -->
   <script>
     window.APP_CONFIG = window.APP_CONFIG || {};
-    window.APP_CONFIG.API_BASE = window.APP_CONFIG.API_BASE || "http://localhost:8000";
+    window.APP_CONFIG.API_BASE = window.APP_CONFIG.API_BASE || "http://127.0.0.1:8000";
   </script>
 
   <style>
-    /* inline CSS kept from your template (unchanged visually) */
-    :root{ --bg1:#0f172a; --bg2:#020617; --text:#f1f5f9; --muted:#cbd5e1; --brand:#7dd3fc; --glass1:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.03); --stroke:rgba(255,255,255,.08); --btn1:#06b6d4; --btn2:#6366f1; --btn1h:#0ea5e9; --btn2h:#7c3aed; --green1:rgba(34,197,94,.20); --greenBg1:rgba(34,197,94,.08); --greenBg2:rgba(34,197,94,.03);}
-    html,body{height:100%} body{background: radial-gradient(circle at 20% -20%, var(--bg1), var(--bg2) 60%); color: var(--text); font-family: "Poppins", system-ui, -apple-system, Segoe UI, Arial, sans-serif; margin:0}
-    .skip-link{position:absolute;left:-9999px} .skip-link:focus{left:16px;top:16px;background:#111827;color:#fff;padding:8px 12px;border-radius:8px}
-    header.hero { padding: 60px 0; } .container { width: min(1200px, 90%); margin: 0 auto; } .hero-wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
-    .hero-card { background: linear-gradient(180deg, var(--glass1), var(--glass2)); border: 1px solid var(--stroke); border-radius: 24px; padding: 32px; backdrop-filter: blur(8px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); }
-    .badge{display:inline-flex;gap:10px;margin-bottom:12px;color:var(--brand);font-weight:700} h1{font-size:clamp(28px,4.8vw,54px);margin:0 0 12px;color:#f8fafc}
-    .lead{color:var(--muted);margin-bottom:20px;font-size:16px} .btn-primary{display:inline-block;background:linear-gradient(90deg,var(--btn1),var(--btn2));color:#fff;padding:14px 28px;border-radius:12px;font-weight:700;text-decoration:none}
-    .hero-media{position:relative;min-height:400px} .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+    /* inline styles kept to ensure template renders even without external css.
+       Visuals intentionally match the "versi lama" layout. */
+    :root{
+      --bg1:#0f172a; --bg2:#020617;
+      --text:#f1f5f9; --muted:#cbd5e1; --brand:#7dd3fc;
+      --glass1:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.03);
+      --stroke:rgba(255,255,255,.08);
+      --btn1:#06b6d4; --btn2:#6366f1; --btn1h:#0ea5e9; --btn2h:#7c3aed;
+      --green1:rgba(34,197,94,.20); --greenBg1:rgba(34,197,94,.08); --greenBg2:rgba(34,197,94,.03);
+    }
+
+    html,body{height:100%;margin:0;font-family:"Poppins",system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 20% -20%,var(--bg1),var(--bg2) 60%)}
+    a{color:var(--brand);text-decoration:none}
+    .container{width:min(1200px,90%);margin:0 auto}
+    header.hero{padding:60px 0}
+    .hero-wrap{display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;align-items:center}
+    .hero-card{background:linear-gradient(180deg,var(--glass1),var(--glass2));border:1px solid var(--stroke);border-radius:24px;padding:32px;backdrop-filter:blur(8px);box-shadow:0 10px 25px rgba(0,0,0,.3)}
+    .badge{display:inline-flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--brand);font-weight:700}
+    h1{font-size:clamp(28px,4.8vw,54px);line-height:1.15;margin:0 0 12px;color:#f8fafc}
+    .lead{color:var(--muted);margin-bottom:20px;font-size:16px}
+    .btn-primary{display:inline-block;background:linear-gradient(90deg,var(--btn1),var(--btn2));color:#fff;padding:14px 28px;border-radius:12px;font-weight:700}
+    .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
     .feature{background:linear-gradient(180deg,var(--glass1),var(--glass2));border:1px solid var(--stroke);padding:18px;border-radius:16px}
-    main h2{text-align:center;margin:0 0 16px;font-size:22px} .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    main h2{text-align:center;margin:0 0 16px;font-size:22px}
+    .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
     .tip{background:linear-gradient(180deg,var(--greenBg1),var(--greenBg2));border:1px solid var(--green1);padding:16px;border-radius:16px}
+    .references{background:linear-gradient(180deg,var(--glass1),var(--glass2));border:1px solid var(--stroke);padding:24px;border-radius:16px;margin:30px 0}
+    .ref-list{display:grid;gap:12px}
+    .ref-item{padding:12px;background:rgba(255,255,255,.03);border-radius:10px;border-left:4px solid #06b6d4}
     footer.footer{text-align:center;margin-top:60px;padding:20px 0;color:#94a3b8;font-size:14px;border-top:1px solid rgba(255,255,255,.05)}
+    .small-muted{color:var(--muted);font-size:14px}
     @media(max-width:900px){.hero-wrap{grid-template-columns:1fr;text-align:center}.hero-media{order:-1;min-height:300px}}
   </style>
 </head>
-<body>
-  <a href="#konten" class="skip-link">Lewati ke konten utama</a>
 
+<body>
+  <!-- NOTE: "Lewati ke konten utama" skip-link removed as requested -->
+
+  <!-- Hero -->
   <header class="hero">
     <div class="container hero-wrap">
       <div class="hero-card">
-        <div class="badge">
-          <img src="assets/leaf.svg" width="26" height="26" alt="" aria-hidden="true"/>
+        <div class="badge" aria-hidden="true">
+          <img src="assets/leaf.svg" width="26" height="26" alt="logo"/>
           <strong>Health<span style="color:var(--brand)">care</span></strong>
         </div>
 
         <h1>Prediksi Risiko Diabetes Mellitus — Cepat dan Praktis</h1>
 
         <p class="lead">
-          Sistem ini menggunakan <strong>Decision Tree</strong> yang telah disesuaikan dengan dataset terbaru untuk membantu tenaga medis menganalisis risiko <strong>Diabetes Mellitus</strong>. Input berupa nilai numerik dan beberapa flag klinis (mis. <em>age, gender, pulse_rate, systolic_bp, diastolic_bp, glucose, height, weight, bmi, family_diabetes, hypertensive, family_hypertension, cardiovascular_disease, stroke</em>).
+          Sistem ini menggunakan <strong>Decision Tree</strong> yang telah disesuaikan dengan dataset terbaru untuk membantu tenaga medis menganalisis risiko <strong>Diabetes Mellitus</strong>.
+          Input berupa nilai numerik dan beberapa flag klinis (mis. <em>age, gender, pulse_rate, systolic_bp, diastolic_bp, glucose, height, weight, bmi, family_diabetes, hypertensive, family_hypertension, cardiovascular_disease, stroke</em>).
         </p>
 
-        <a class="btn-primary" href="pages/quiz.html">Prediksi Sekarang →</a>
+        <p style="margin:18px 0;">
+          <a class="btn-primary" href="pages/quiz.html" role="button" aria-label="Prediksi Sekarang">Prediksi Sekarang →</a>
+        </p>
 
-        <div class="features">
-          <article class="feature">
+        <div class="features" role="list">
+          <article class="feature" role="listitem">
             <h3>🧠 Decision Tree</h3>
-            <p>Model klasifikasi yang cepat dan mudah diinterpretasi, disiapkan untuk kebutuhan klinis.</p>
+            <p class="small-muted">Model klasifikasi yang cepat dan mudah diinterpretasi untuk kebutuhan klinis.</p>
           </article>
 
-          <article class="feature">
+          <article class="feature" role="listitem">
             <h3>📊 Input Numerik & Klinis</h3>
-            <p>Form menerima nilai numerik dan flag klinis (yes/no atau 0/1) sesuai kolom dataset.</p>
+            <p class="small-muted">Form menerima nilai numerik dan flag klinis (0/1, no/yes, male/female) sesuai kolom dataset.</p>
           </article>
 
-          <article class="feature">
-            <h3>⚕ Hasil untuk Dokter</h3>
-            <p>Hasil berupa label <strong>Diabetes Mellitus</strong> / <strong>Non-Diabetes Mellitus</strong>, probabilitas (%), dan rekomendasi klinis ringkas.</p>
+          <article class="feature" role="listitem">
+            <h3>⚡ Hasil untuk Dokter</h3>
+            <p class="small-muted">Hasil ditampilkan sebagai label <strong>Diabetes Mellitus</strong> / <strong>Non-Diabetes Mellitus</strong>, probabilitas (%), dan rekomendasi klinis ringkas.</p>
           </article>
         </div>
       </div>
 
-      <div class="hero-media" aria-hidden="true">
+      <div class="hero-media" aria-hidden="true" style="min-height:400px;">
         <img src="assets/doctor.jpg" alt="Ilustrasi tenaga medis" loading="lazy"
              style="width:100%;height:100%;object-fit:cover;border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.35);background:linear-gradient(90deg,#0ea5e9,#7c3aed)"/>
       </div>
     </div>
   </header>
 
-  <main id="konten" class="container">
+  <!-- Main content -->
+  <main id="konten" class="container" role="main">
     <section aria-labelledby="tips-title">
       <h2 id="tips-title">Tips Kesehatan Cepat</h2>
 
-      <div class="tips">
-        <div class="tip">
-          <strong>Kurangi gula sederhana</strong>
-          Pilih makanan tinggi serat seperti sayur, buah, dan biji-bijian.
+      <div class="tips" role="list">
+        <div class="tip" role="listitem">
+          <strong>🍎Kurangi gula sederhana</strong>
+          <p class="small-muted">Pilih makanan tinggi serat seperti sayur, buah, dan biji-bijian.</p>
         </div>
 
-        <div class="tip">
-          <strong>Aktif minimal 150 menit/minggu</strong>
-          Lakukan olahraga ringan seperti jalan cepat atau bersepeda.
+        <div class="tip" role="listitem">
+          <strong>🏃 Aktif minimal 150 menit/minggu</strong>
+          <p class="small-muted">Lakukan olahraga ringan seperti jalan cepat atau bersepeda.</p>
         </div>
 
-        <div class="tip">
-          <strong>Tidur cukup 7–8 jam</strong>
-          Istirahat yang cukup membantu menstabilkan kadar gula darah.
+        <div class="tip" role="listitem">
+          <strong>⚖️ Tidur cukup 7–8 jam</strong>
+          <p class="small-muted">Istirahat yang cukup membantu menstabilkan kadar gula darah.</p>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="refs-title" style="margin-top:28px">
+    <!-- References -->
+    <section class="references" aria-labelledby="refs-title">
       <h2 id="refs-title">Jurnal & Dataset Referensi</h2>
-      <p class="muted">Empat file jurnal & dataset yang menjadi referensi penelitian disertakan di server. Klik untuk membuka (file tersedia di folder Backend/data yang kamu upload):</p>
-      <ul style="list-style:disc;margin-left:20px;color:var(--muted);">
-        <li><a style="color:var(--brand)" href="../Backend/data/1284-Article Text-7647-1-10-20240715.pdf" target="_blank" rel="noopener">Article Text — 1284-Article Text (uploaded)</a></li>
-        <li><a style="color:var(--brand)" href="../Backend/data/Jurnal baru.pdf" target="_blank" rel="noopener">Jurnal Baru (uploaded)</a></li>
-        <li><a style="color:var(--brand)" href="../Backend/data/jurnal baru 2.pdf" target="_blank" rel="noopener">Jurnal Baru 2 (uploaded)</a></li>
-        <li><a style="color:var(--brand)" href="../Backend/data/jurnal diabet terbaru by cepmek.pdf" target="_blank" rel="noopener">Jurnal Diabet Terbaru (uploaded)</a></li>
-      </ul>
-      <p class="muted" style="margin-top:12px">Catatan: Hasil prediksi adalah alat bantu, bukan pengganti diagnosis dokter.</p>
+      <p class="small-muted">Empat file jurnal & dataset yang menjadi referensi penelitian disertakan di server. Klik untuk membuka file data yang diunggah :.</p>
+
+      <div class="ref-list" role="list">
+        <div class="ref-item" role="listitem">
+          <strong>Dataset : DiaBD A Diabetes Dataset for Enhanced Risk Analysis and Research in Bangladesh:</strong>
+          <div><a href=https://data.mendeley.com/datasets/m8cgwxs9s6/1/files/4c109a9f-2462-4dce-b93c-5789168c5401 target="_blank" rel="noopener">diabetes.csv</a></div>
+          <div class="small-muted">Dataset ini berisi parameter: age, gender, pulse_rate, systolic_bp, diastolic_bp, glucose, height, weight, bmi, family_diabetes, hypertensive, family_hypertension, cardiovascular_disease, stroke, diabetic</div>
+        </div>
+
+        <div class="ref-item" role="listitem">
+          <strong>Jurnal 1:</strong>
+          <div><a href=https://jurnal.pnj.ac.id/index.php/multinetics/article/view/3796/2446target="_blank" rel="noopener">
+Penerapan Linear Sampling dan Information Gain pada Algoritma Decision Tree untuk Diagnosis Penyakit Diabetes</a></div>
+          <div class="small-muted">Referensi penelitian yang digunakan sebagai basis teori dan feature engineering.</div>
+        </div>
+
+        <div class="ref-item" role="listitem">
+          <strong>Jurnal 2 :</strong>
+          <div><a href=https://pdf.sciencedirectassets.com/311593/1-s2.0-S2352340925X00044/1-s2.0-S2352340925004731/main.pdf?X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMD%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLWVhc3QtMSJGMEQCIEz6XgpmU88P%2FRgf8JohssZMRUsLIvkx35gEr1rrFDCPAiBgca4KsACMh%2F4USr88odbGakpdBcC3tKBuHm%2FuqvYvPSq8BQiJ%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F8BEAUaDDA1OTAwMzU0Njg2NSIM2avkCpZouEGFeFL0KpAFyvBsIFyq%2F51o3CmJXvZ88Vqh1TVm0dQgAU7bWGpYf27o6XuioM%2BVBPcSBjcTxDimoWGq22j0QjgCGM9Hnni2k0TITAgZYgwH4GThTx0lXeHqY4z3MG0kDghmv%2FKHxteo2yGzZZaMnla5fWHMJeEU9HsC%2F5UScVG%2FCQWm2Pc6ojqT5fxpOOGyi54Y5I3WkIwb1s%2BN9tEH2W0dZ%2Boz%2BbwbjY2ijLIvu3OzFX6AJ5lEcTyRqjE8f6OxQefU%2FjJoKEzXvjlUtJ3Cz%2BRVDDHJdsG%2FYMqypObxBO21LtTqQ7toSabOo5XBdTwy8MjUVQnogji4J0mt9tmiCRszVSS2kGnh%2FaNKLLL2ma4n%2F7R%2FPKqoAG4cbcVPIJoOahjV026GHcB9br40hCseeMAKoPFY5%2Btd3mnDLhPO8758hl2fHhyY6dELP5WvGXwE4dt9gNqcCsYTDGUcdVmjuclBukWj2vr33W%2B7Nlp4T9HgWTfm%2FIQWUq11sBTrpNdpBEFMLNyKLLKJjXY0f7YAGjsV0qiv9VCZXRh1DJ2Y6fQRHEifCbnA0jDcEt%2BfvU7Q%2BWV2bjWUBGSgseWYa%2BjXTxZYjpB6gT6W2wLGf7jRq1IVgGSB%2BgJ9C7xwZGqfhos9uqpGcnobxLLgoo9%2F6cgMRfSSsa77A4Zs%2FN7iyWVU%2B%2Bsiz9cKNU0PAlfNvnxvW3EHQ%2F2BYSY%2B020NObwhjgWQw8PBgUL18p0oQV3h6Pf3yx166iyluPmVo56KNzWYq%2FEuj9UHsgAKPSNxPu0zcrXWzrWtCXtTH%2FqYsydkjvV%2FjOECwICv5luxrWeobO58TJqyiHDMsBWsscCIP6ouvlOTDEabr59msxoV6LaFFIfr0ixlJzcy%2BG0gfQUwjsecyQY6sgGuICYuZ7JjSCCDpKpJ%2BcdUq3OY8gEra2x%2BoC358zvKh7swiw5GX26EDdC8dvbQckB%2F60tfv9RuP2jv05V%2FMKMEmkNNo8Zj3vq9lpwwBBhvIl0TkoHtpQyHL1tUJCjHdIvA7vrJP3cxkFN1nuZnaDM86oVgshLyRUHIQOhMBNaYCJqMitLO5nJ%2FRpoXiQDPO91YNEpXC5jWbbvI0%2FhJxj2UwxpPOyl6hfW2JG0UOl49i6sw&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20251126T161128Z&X-Amz-SignedHeaders=host&X-Amz-Expires=300&X-Amz-Credential=ASIAQ3PHCVTY5LPZJMRL%2F20251126%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=2900688366bce42abe0e939a4e15457e7db1d336d7fd8aaac7adb51b7760a20f&hash=8a666c089fa40445b491c0da7326f8942cd0608db5f5c19c48b8b66f1f8685b2&host=68042c943591013ac2b2430a89b270f6af2c76d8dfd086a07176afe7c76c2c61&pii=S2352340925004731&tid=spdf-31dba4a5-ac99-48a0-8a92-a3cc9b3aa8f2&sid=1dd5b95d415d6745041afde38858589b8babgxrqb&type=client&tsoh=d3d3LnNjaWVuY2VkaXJlY3QuY29t&rh=d3d3LnNjaWVuY2VkaXJlY3QuY29t&ua=13025f055602015f5204&rr=9a4aa96acdc7c1f2&cc=id target="_blank" rel="noopener">DiaBD: A Diabetes Dataset for Enhanced Risk Analysis and Research in Bangladesh : </a></div>
+          <div class="small-muted">Jurnal referensi terkait diagnosis dan prediksi diabetes.</div>
+        </div>
+
+        <div class="ref-item" role="listitem">
+          <strong>jurnal 3 :</strong>
+          <div><a href=https://www.journal.irpi.or.id/index.php/malcom/article/view/1284/703 target="_blank" rel="noopener">Implementasi Metode Decision Tree pada Prediksi Penyakit Diabetes Melitus Tipe 2s </a></div>
+          <div class="small-muted">Studi pendukung untuk evaluasi model.</div>
+        </div>
+
+        <div class="ref-item" role="listitem">
+          <strong>jurnal 4 :</strong>
+          <div><a href= https://link.springer.com/article/10.1007/s41870-025-02459-3 target="_blank" rel="noopener">A novel deep learning model for early diabetes risk prediction using attention-enhanced deep belief networks with highly imbalanced data </a></div>
+          <div class="small-muted">Referensi klinis dan nomenklatur 'Diabetes Mellitus'.</div>
+        </div>
+      </div>
+
+      <p class="small-muted" style="margin-top:12px"> Catatan : Hasil prediksi ini merupakan alat bantu klinis untuk mendukung keputusan medis. Diagnosis definitif tetap memerlukan pemeriksaan fisik dan penunjang yang komprehensif oleh tenaga kesehatan profesional.</p>
     </section>
   </main>
 
+  <!-- Footer -->
   <footer class="footer">
     © <span id="year"></span> HealthCare — Sistem Prediksi Dini Diabetes Mellitus
   </footer>
 
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>

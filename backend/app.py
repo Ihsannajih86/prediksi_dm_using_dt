@@ -2,6 +2,7 @@
 from flask import Flask, send_from_directory, jsonify
 import os
 from pathlib import Path
+import logging
 
 # load config
 try:
@@ -9,6 +10,13 @@ try:
 except Exception:
     # fallback if module path differs
     from backend.config import BASE_DIR, SERVER_HOST, SERVER_PORT
+
+# try import flask_cors; if not installed, app will still run but CORS not enabled
+try:
+    from flask_cors import CORS
+    _HAS_CORS = True
+except Exception:
+    _HAS_CORS = False
 
 def _find_frontend_folder():
     """
@@ -24,6 +32,8 @@ def _find_frontend_folder():
         Path(BASE_DIR) / "frontend",
         Path(__file__).resolve().parents[1] / "Frontend",
         Path(__file__).resolve().parents[1] / "frontend",
+        Path.cwd() / "Frontend",
+        Path.cwd() / "frontend",
     ]
     for p in cand:
         if p.exists() and p.is_dir():
@@ -40,18 +50,28 @@ def create_app():
         static_url_path=""
     )
 
+    # enable CORS in dev if available
+    if _HAS_CORS:
+        CORS(app, resources={r"/api/*": {"origins": "*"}})
+    else:
+        app.logger.warning("flask_cors not installed — CORS not enabled. Install flask-cors for cross-origin support.")
+
+    # set up logging
+    logging.basicConfig(level=logging.INFO)
+    app.logger.setLevel(logging.INFO)
+
     # register routes via centralized register function if available
     try:
-        # import lazy so tests / scripts that don't have routes won't crash
         from .routes import register_routes
         register_routes(app)
-    except Exception:
+        app.logger.info("Registered routes via register_routes")
+    except Exception as e:
+        app.logger.debug("register_routes import failed, trying api blueprint fallback", exc_info=True)
         try:
-            # fallback: try old-style import of api blueprint
             from .routes.api_routes import api_bp
             app.register_blueprint(api_bp)
+            app.logger.info("Registered api_bp fallback")
         except Exception:
-            # no routes available — continue, keep basic endpoints
             app.logger.debug("No backend routes registered (routes package missing or failed).", exc_info=True)
 
     # serve index if static folder exists
@@ -62,6 +82,7 @@ def create_app():
 
         @app.route("/<path:filename>")
         def serve_static(filename):
+            # ensure path traversal protected by send_from_directory
             return send_from_directory(str(frontend_folder), filename)
 
     # simple health-check endpoint
@@ -73,5 +94,6 @@ def create_app():
 
 if __name__ == "__main__":
     app = create_app()
-    # debug=True is useful locally; consider setting to False in production
+    app.logger.info("Starting server - host=%s port=%s", SERVER_HOST, SERVER_PORT)
+    # debug=True is useful locally; consider setting False in production
     app.run(host=SERVER_HOST, port=SERVER_PORT, debug=True)

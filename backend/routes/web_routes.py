@@ -118,6 +118,7 @@ def dashboard():
         f"<p>Model: {model_name} ({model_version})</p>"
         f"<p>Accuracy: {accuracy}</p>"
         f"<p>Total predictions logged: {total_predictions}</p>"
+        f'<p><a href="/api/download-model-report" class="btn">Download Model Report PDF</a></p>'
     )
 
 

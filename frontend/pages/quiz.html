@@ -1,46 +1,221 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Input Cepat — HealthCare</title>
-  <link rel="icon" href="../assets/leaf.svg" type="image/svg+xml"/>
-  <link rel="stylesheet" href="../css/styles.css"/>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Input Prediksi — HealthCare</title>
+
+    <link rel="icon" href="../assets/leaf.svg" type="image/svg+xml"/>
+    <link rel="stylesheet" href="../css/quiz.css"/>
+    <style>
+        /* Tambahan styling untuk keterangan ya/tidak */
+        .binary-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .binary-hint {
+            font-size: 12px;
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        
+        .field {
+            position: relative;
+        }
+        
+        /* Membuat label menjadi bold */
+        .field label {
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        /* Styling untuk input fields */
+        .field input {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: #f8fafc;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .field input:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+        }
+        
+        .field input::placeholder {
+            color: #64748b;
+        }
+        
+        /* Styling untuk hint text */
+        .hint {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 6px;
+            display: block;
+            line-height: 1.4;
+        }
+    </style>
 </head>
+
 <body>
-  <header class="topbar">
-    <a class="brand" href="../index.html"><img src="../assets/leaf.svg" alt="" /> Health <span style="color:#7dd3fc">Care</span></a>
-  </header>
-  <main class="container">
-    <section class="panel card">
-      <h1>Input Cepat Pasien</h1>
-      <p class="sub">Isi semua field numerik / flag klinis (order sesuai model). Klik Prediksi.</p>
 
-      <form id="quizForm" class="grid2" novalidate>
-        <div class="field"><label for="age">age</label><input type="number" id="age" name="age" required step="any" placeholder="mis. 45"></div>
-        <div class="field"><label for="gender">gender</label><input type="text" id="gender" name="gender" required placeholder="male / female"></div>
-        <div class="field"><label for="pulse_rate">pulse_rate</label><input type="number" id="pulse_rate" name="pulse_rate" required step="any"></div>
-        <div class="field"><label for="systolic_bp">systolic_bp</label><input type="number" id="systolic_bp" name="systolic_bp" required step="any"></div>
-        <div class="field"><label for="diastolic_bp">diastolic_bp</label><input type="number" id="diastolic_bp" name="diastolic_bp" required step="any"></div>
-        <div class="field"><label for="glucose">glucose</label><input type="number" id="glucose" name="glucose" required step="any"></div>
-        <div class="field"><label for="height">height (cm)</label><input type="number" id="height" name="height" required step="any"></div>
-        <div class="field"><label for="weight">weight (kg)</label><input type="number" id="weight" name="weight" required step="any"></div>
-        <div class="field"><label for="bmi">bmi</label><input type="number" id="bmi" name="bmi" step="any" placeholder="boleh kosong jika height & weight diisi"></div>
-        <div class="field"><label for="family_diabetes">family_diabetes</label><input type="text" id="family_diabetes" name="family_diabetes" placeholder="yes/no or 0/1"></div>
-        <div class="field"><label for="hypertensive">hypertensive</label><input type="text" id="hypertensive" name="hypertensive" placeholder="yes/no or 0/1"></div>
-        <div class="field"><label for="family_hypertension">family_hypertension</label><input type="text" id="family_hypertension" name="family_hypertension" placeholder="yes/no or 0/1"></div>
-        <div class="field"><label for="cardiovascular_disease">cardiovascular_disease</label><input type="text" id="cardiovascular_disease" name="cardiovascular_disease" placeholder="yes/no or 0/1"></div>
-        <div class="field"><label for="stroke">stroke</label><input type="text" id="stroke" name="stroke" placeholder="yes/no or 0/1"></div>
+<header class="topbar">
+    <a class="brand" href="../index.html">
+        <img src="../assets/leaf.svg" alt=""> Health<span style="color:#7dd3fc">Care</span>
+    </a>
+</header>
 
-        <div class="actions" style="grid-column:1/-1">
-          <button class="btn-primary" type="submit">Prediksi Sekarang</button>
-          <button id="resetAll" class="btn-ghost" type="button">Reset</button>
+<main class="container">
+<section class="panel">
+
+    <h1>Input Parameter Klinis Pasien</h1>
+    <p class="sub">Masukkan parameter klinis numerik & flag untuk prediksi <strong>Diabetes Mellitus</strong>.</p>
+
+    <form id="predictForm" class="grid2" novalidate>
+
+        <!-- Age -->
+        <div class="field">
+            <label>Usia (age)</label>
+            <input type="number" name="age" placeholder="Masukkan usia" required>
+            <small class="hint">Umur pasien dalam tahun (risiko meningkat pada usia >40 tahun).</small>
         </div>
-      </form>
-    </section>
-  </main>
 
-  <script>window.APP_CONFIG = window.APP_CONFIG || { API_BASE: window.location.origin.replace(/\/$/, "") };</script>
-  <script type="module" src="../js/apiClient.js"></script>
-  <script type="module" src="../js/quizHandler.js"></script>
+        <!-- Gender -->
+        <div class="field">
+            <label>Gender (male/female)</label>
+            <input type="text" name="gender" placeholder="Masukkan gender" required>
+            <small class="hint">Jenis kelamin pasien (male/female).</small>
+        </div>
+
+        <!-- Pulse Rate -->
+        <div class="field">
+            <label>Pulse Rate</label>
+            <input type="number" name="pulse_rate" placeholder="Masukkan pulse rate" required>
+            <small class="hint">Denyut nadi per menit (normal 60–100 bpm).</small>
+        </div>
+
+        <!-- Systolic BP -->
+        <div class="field">
+            <label>Systolic BP</label>
+            <input type="number" name="systolic_bp" placeholder="Masukkan systolic BP" required>
+            <small class="hint">Tekanan darah sistolik dalam mmHg (normal <120).</small>
+        </div>
+
+        <!-- Diastolic BP -->
+        <div class="field">
+            <label>Diastolic BP</label>
+            <input type="number" name="diastolic_bp" placeholder="Masukkan diastolic BP" required>
+            <small class="hint">Tekanan darah diastolik dalam mmHg (normal <80).</small>
+        </div>
+
+        <!-- Glucose -->
+        <div class="field">
+            <label>Glucose</label>
+            <input type="number" name="glucose" placeholder="Masukkan glucose" required>
+            <small class="hint">Kadar glukosa darah (mmol/L).</small>
+        </div>
+
+        <!-- Height -->
+        <div class="field">
+            <label>Height (cm)</label>
+            <input type="number" name="height" placeholder="Masukkan tinggi" required>
+            <small class="hint">Tinggi badan dalam sentimeter.</small>
+        </div>
+
+        <!-- Weight -->
+        <div class="field">
+            <label>Weight (kg)</label>
+            <input type="number" name="weight" placeholder="Masukkan berat" required>
+            <small class="hint">Berat badan pasien dalam kilogram.</small>
+        </div>
+
+        <!-- BMI -->
+        <div class="field">
+            <label>BMI</label>
+            <input type="number" name="bmi" step="0.1" placeholder="Akan dihitung otomatis">
+            <small class="hint">Body Mass Index (otomatis dihitung jika kosong).</small>
+        </div>
+
+        <!-- Family Diabetes -->
+        <div class="field">
+            <div class="binary-label">
+                <label>Family Diabetes</label>
+                <span class="binary-hint">(0/1), 0 = tidak, 1 = ya</span>
+            </div>
+            <input type="number" name="family_diabetes" min="0" max="1" placeholder="0 atau 1" required>
+            <small class="hint">Riwayat keluarga diabetes (1 = ada).</small>
+        </div>
+
+        <!-- Hypertensive -->
+        <div class="field">
+            <div class="binary-label">
+                <label>Hypertensive</label>
+                <span class="binary-hint">(0/1), 0 = tidak, 1 = ya</span>
+            </div>
+            <input type="number" name="hypertensive" min="0" max="1" placeholder="0 atau 1" required>
+            <small class="hint">Hipertensi (1 = tekanan darah ≥140/90).</small>
+        </div>
+
+        <!-- Family Hypertension -->
+        <div class="field">
+            <div class="binary-label">
+                <label>Family Hypertension</label>
+                <span class="binary-hint">(0/1), 0 = tidak, 1 = ya</span>
+            </div>
+            <input type="number" name="family_hypertension" min="0" max="1" placeholder="0 atau 1" required>
+            <small class="hint">Riwayat hipertensi keluarga.</small>
+        </div>
+
+        <!-- Cardiovascular -->
+        <div class="field">
+            <div class="binary-label">
+                <label>Cardiovascular Disease</label>
+                <span class="binary-hint">(0/1), 0 = tidak, 1 = ya</span>
+            </div>
+            <input type="number" name="cardiovascular_disease" min="0" max="1" placeholder="0 atau 1" required>
+            <small class="hint">Riwayat penyakit jantung (CVD).</small>
+        </div>
+
+        <!-- Stroke -->
+        <div class="field">
+            <div class="binary-label">
+                <label>Stroke</label>
+                <span class="binary-hint">(0/1), 0 = tidak, 1 = ya</span>
+            </div>
+            <input type="number" name="stroke" min="0" max="1" placeholder="0 atau 1" required>
+            <small class="hint">Riwayat stroke (1 = pernah).</small>
+        </div>
+
+        <div class="actions" style="grid-column:1/-1;">
+            <button id="btnPredict" class="btn-primary" type="submit">Prediksi Sekarang</button>
+            <button id="btnReset" class="btn-ghost" type="reset">Reset</button>
+        </div>
+    </form>
+
+    <p id="msg" class="msg"></p>
+
+</section>
+</main>
+
+<script>
+window.APP_CONFIG = { API_BASE: "http://127.0.0.1:8000" };
+</script>
+
+<script src="../js/apiClient.js"></script>
+<script src="../js/quizHandler.js"></script>
+
 </body>
 </html>

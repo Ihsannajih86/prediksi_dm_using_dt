@@ -33,6 +33,13 @@
     </span>
   </div>
 
+  <!-- NEW: PDF Download Button -->
+  <div class="actions" style="margin-top: 20px;">
+    <a href="/api/download-model-report" class="btn-primary" style="text-decoration: none;">
+      📊 Download Laporan Model (PDF)
+    </a>
+  </div>
+
   {% if retrained %}
     <div class="alert success">
       Model berhasil dilatih ulang (max_depth={{ max_depth }}).
